@@ -25,6 +25,7 @@ VIM_FILES=(
 # XDG config files (.config/)
 CONFIG_FILES=(
     ghostty/config
+    rex/init.lua
     starship.toml
 )
 
