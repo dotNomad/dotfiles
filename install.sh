@@ -46,6 +46,16 @@ print_success() { echo -e "${GREEN}[+]${NC} $1"; }
 print_skip() { echo -e "${YELLOW}[-]${NC} $1"; }
 print_error() { echo -e "${RED}[!]${NC} $1"; }
 
+# Shorten a path for display by replacing a leading $HOME with ~
+# Args: $1 = path
+display_path() {
+    local path="$1"
+    if [[ "$path" == "$HOME" || "$path" == "$HOME/"* ]]; then
+        path="~${path#"$HOME"}"
+    fi
+    echo "$path"
+}
+
 # Prompt for installation
 # Args: $1 = file name to display
 # Returns: 0 if yes, 1 if no
@@ -67,7 +77,7 @@ create_link() {
     local source="$1"
     local target="$2"
     local name
-    name="$(basename "$target")"
+    name="$(display_path "$target")"
 
     # Check if source exists
     if [[ ! -e "$source" ]]; then
@@ -93,7 +103,7 @@ create_link() {
         local backup_name
         backup_name="$(basename "$target").$(date +%Y%m%d%H%M%S)"
         mv "$target" "$BACKUP_DIR/$backup_name"
-        print_skip "Backed up: $target -> $BACKUP_DIR/$backup_name"
+        print_skip "Backed up: $name -> $(display_path "$BACKUP_DIR/$backup_name")"
     fi
 
     # Create symlink
@@ -152,10 +162,10 @@ echo "Local override files:"
 for file in "${LOCAL_FILES[@]}"; do
     target="$HOME/$file"
     if [[ -e "$target" ]]; then
-        print_skip "Already exists: $file"
+        print_skip "Already exists: $(display_path "$target")"
     else
         touch "$target"
-        print_success "Created: $file"
+        print_success "Created: $(display_path "$target")"
     fi
 done
 echo
